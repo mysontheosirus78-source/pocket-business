@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Business Demo</title>
+<style>
+:root{--ink:#182230;--muted:#687586;--line:#e6eaf0;--bg:#f5f7fb;--blue:#315efb;--green:#16865b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:#101b33;color:white;padding:22px max(18px,calc((100% - 1050px)/2));}
+header small{color:#b9c6e5;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+header h1{margin:5px 0 3px;font-size:27px}header p{margin:0;color:#d4dcf0}
+main{max-width:1050px;margin:22px auto;padding:0 16px}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:16px}
+select,input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink)}
+button{border:0;border-radius:10px;background:var(--blue);color:white;padding:10px 14px;font-weight:700;cursor:pointer}
+button.secondary{background:#edf1ff;color:#294bd0}button.dark{background:#17243d}button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:8px;overflow:auto;margin:14px 0}.tabs button{white-space:nowrap;background:white;color:#42506a;border:1px solid var(--line)}.tabs button.active{background:#17243d;color:white}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.panel,.product{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 14px #18223008}
+.panel h2{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}.metric{font-size:27px;font-weight:800;margin-top:4px}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.product .emoji{font-size:35px;background:#f2f5ff;border-radius:12px;padding:14px;text-align:center;margin-bottom:10px}
+.product h3{font-size:15px;margin:0 0 4px}.product p{font-size:13px;color:var(--muted);min-height:36px;margin:0 0 10px}
+.price{font-weight:800}.product button{width:100%;margin-top:9px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}.pill{font-size:12px;padding:4px 8px;border-radius:30px;background:#eaf8f1;color:#13724c;font-weight:700}
+input[type=number]{width:90px}.field{display:flex;flex-direction:column;gap:5px;margin:10px 0}.field label{font-size:13px;color:var(--muted)}
+.hidden{display:none}.notice{background:#fff8e8;border:1px solid #f5e4b8;padding:12px;border-radius:12px;color:#74551b;font-size:13px;margin-top:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}.products{grid-template-columns:1fr 1fr}header h1{font-size:23px}}
+@media(max-width:430px){.grid,.products{grid-template-columns:1fr}.top{align-items:stretch}.top select{width:100%}}
+</style>
+</head>
+<body>
+<header><small>YOUR BUSINESS, IN YOUR POCKET</small><h1>Pocket Business</h1><p>A hands-on demo for running a small business from your phone.</p></header>
+<main>
+<div class="top"><div><strong>Choose a sample business</strong><div class="muted" style="font-size:13px">Switch ideas to see a different starter shop.</div></div>
+<select id="idea"><option value="accessories">Phone accessories</option><option value="resale">Sneaker & clothing resale</option><option value="local">Local shopping & delivery</option></select></div>
+<div class="grid">
+ <div class="panel"><div class="muted">Sample sales</div><div class="metric" id="sales">$0.00</div><small class="muted">From demo orders</small></div>
+ <div class="panel"><div class="muted">Items in catalog</div><div class="metric" id="count">3</div><small class="muted">Sample products</small></div>
+ <div class="panel"><div class="muted">Orders</div><div class="metric" id="ordersCount">0</div><small class="muted">Placed in this session</small></div>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="shop">Storefront</button><button data-tab="cart">Shopping cart <span id="cartNum">0</span></button><button data-tab="orders">Orders</button><button data-tab="tools">Business tools</button>
+</nav>
+<section id="shop">
+<div class="panel" style="margin-bottom:14px"><h2 id="shopTitle">Phone accessories shop</h2><div class="muted" id="shopDesc">Browse products and add them to your cart. This is sample inventory, not a live store.</div></div>
+<div class="products" id="products"></div>
+</section>
+<section id="cart" class="hidden"><div class="panel"><h2>Your cart</h2><div id="cartItems"></div><div class="row"><strong>Total</strong><strong id="cartTotal">$0.00</strong></div><div class="field"><label for="customer">Customer name (demo)</label><input id="customer" placeholder="Example: Jordan"></div><button id="checkout">Place demo order</button><p class="muted" style="font-size:12px">No payment is collected. This only creates a sample order in this demo.</p></div></section>
+<section id="orders" class="hidden"><div class="panel"><h2>Order tracker</h2><div id="orderList" class="muted">No orders yet. Add an item to your cart and place a demo order.</div></div></section>
+<section id="tools" class="hidden"><div class="grid">
+<div class="panel"><h2>Quick profit calculator</h2><div class="field"><label>Selling price ($)</label><input type="number" id="sellPrice" value="25" min="0" step=".01"></div><div class="field"><label>Cost to you ($)</label><input type="number" id="costPrice" value="10" min="0" step=".01"></div><div class="field"><label>Other cost per sale ($)</label><input type="number" id="otherCost" value="2" min="0" step=".01"></div><div class="muted">Estimated profit per sale</div><div class="metric" id="profit">$13.00</div></div>
+<div class="panel"><h2>Starter checklist</h2><div class="row"><span>Pick a product or service</span><span class="pill">Step 1</span></div><div class="row"><span>Work out your costs</span><span class="pill">Step 2</span></div><div class="row"><span>Take clear product photos</span><span class="pill">Step 3</span></div><div class="row"><span>Set up safe payment & delivery</span><span class="pill">Step 4</span></div><div class="row"><span>Track every order</span><span class="pill">Step 5</span></div></div>
+<div class="panel"><h2>Business reminder</h2><p class="muted">Before selling for real, check supplier reliability, local rules, taxes, returns, delivery costs and payment fees. Start small and don't promise stock you don't have.</p></div>
+</div></section>
+<div class="notice"><strong>Demo only:</strong> Products, prices, sales and orders are fictional. This prototype does not take payments, publish a real storefront, or save data after the page is closed.</div>
+</main><footer>Built as a sample concept • Pocket Business</footer>
+<script>
+const catalogs={
+accessories:{title:"Phone accessories shop",desc:"Everyday phone add-ons. Try adding an item to the cart.",items:[["🔌","Fast-charge cable","Braided charging cable",12,4,12],["📱","Protective case","Everyday protective phone case",18,7,9],["🎧","Wireless earbuds","Basic wireless earbuds",29,15,6]]},
+resale:{title:"Sneaker & clothing shop",desc:"A small resale catalog. Sample stock and prices only.",items:[["👟","Classic sneakers","Clean everyday sneaker",65,38,3],["🧥","Streetwear hoodie","Midweight pullover hoodie",42,21,5],["🧢","Logo cap","Adjustable everyday cap",22,9,8]]},
+local:{title:"Local shopping service",desc:"A sample service menu. Real delivery and shopping terms would need to be agreed.",items:[["🛍️","Small shopping run","A short local shopping errand",18,7,10],["📦","Package drop-off","Local package drop-off service",12,3,10],["🥫","Grocery pickup","Pickup of a small grocery order",15,5,10]]}
+};
+let idea="accessories",cart=[],orders=[],sales=0;
+const money=n=>"$"+n.toFixed(2);
+function render(){let d=catalogs[idea];document.getElementById("shopTitle").textContent=d.title;document.getElementById("shopDesc").textContent=d.desc;document.getElementById("count").textContent=d.items.length;document.getElementById("products").innerHTML=d.items.map((p,i)=>`<article class="product"><div class="emoji">${p[0]}</div><h3>${p[1]}</h3><p>${p[2]}</p><div class="row"><span class="price">${money(p[3])}</span><span class="muted">${p[5]} demo units</span></div><button onclick="add(${i})">Add to cart</button></article>`).join("");document.getElementById("sales").textContent=money(sales);document.getElementById("ordersCount").textContent=orders.length;document.getElementById("cartNum").textContent=cart.reduce((a,x)=>a+x.qty,0);renderCart();renderOrders()}
+function add(i){let p=catalogs[idea].items[i],found=cart.find(x=>x.name===p[1]);if(found)found.qty++;else cart.push({name:p[1],price:p[3],qty:1});render()}
+function renderCart(){let el=document.getElementById("cartItems");el.innerHTML=cart.length?cart.map((x,i)=>`<div class="row"><span>${x.name} × ${x.qty}</span><span>${money(x.price*x.qty)} <button class="secondary" onclick="removeItem(${i})">Remove</button></span></div>`).join(""):"<p class='muted'>Your cart is empty.</p>";document.getElementById("cartTotal").textContent=money(cart.reduce((a,x)=>a+x.price*x.qty,0));document.getElementById("checkout").disabled=!cart.length}
+function removeItem(i){cart.splice(i,1);render()}
+function renderOrders(){let el=document.getElementById("orderList");el.innerHTML=orders.length?orders.map(o=>`<div class="row"><div><strong>${o.id} · ${o.customer}</strong><div class="muted">${o.items}</div></div><div style="text-align:right"><strong>${money(o.total)}</strong><div><span class="pill">Demo order received</span></div></div></div>`).join(""):"No orders yet. Add an item to your cart and place a demo order."}
+document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("active",x===b));["shop","cart","orders","tools"].forEach(t=>document.getElementById(t).classList.toggle("hidden",t!==b.dataset.tab));if(b.dataset.tab==="cart")renderCart()}));
+document.getElementById("idea").addEventListener("change",e=>{idea=e.target.value;cart=[];render()});
+document.getElementById("checkout").addEventListener("click",()=>{if(!cart.length)return;let total=cart.reduce((a,x)=>a+x.price*x.qty,0);orders.unshift({id:"PB-"+String(orders.length+1).padStart(3,"0"),customer:document.getElementById("customer").value.trim()||"Guest",items:cart.map(x=>x.name+" × "+x.qty).join(", "),total});sales+=total;cart=[];render();document.querySelector('[data-tab="orders"]').click()});
+["sellPrice","costPrice","otherCost"].forEach(id=>document.getElementById(id).addEventListener("input",()=>{let v=+document.getElementById("sellPrice").value-+document.getElementById("costPrice").value-+document.getElementById("otherCost").value;document.getElementById("profit").textContent=money(v)}));
+render();
+</script></body></html>
